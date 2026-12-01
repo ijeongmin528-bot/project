@@ -1,0 +1,488 @@
+PS C:\Users\s0106\OneDrive\Desktop\project> 
+PS C:\Users\s0106\OneDrive\Desktop\project> git --no-pager log --oneline --graph --decorate --all
+* 43868e6 (HEAD -> main, origin/main, origin/HEAD) feat:메뉴 추천 룰렛 가능 구현
+*   8f81d8d Merge pull request #10 from tjdah105-ship-it/feature/ui
+|\  
+| * ba61b2a (origin/feature/ui) Implement menu recommendation UI
+|/  
+* 2461ba7 Initial commit
+PS C:\Users\s0106\OneDrive\Desktop\project> git --no-pager show ba61b2a
+>> git --no-pager show 43868e6
+>> 
+commit ba61b2a412267af40a4b522466074839fedd733c (origin/feature/ui)
+Author: 박준영 <sserve104@gmail.com>
+Date:   Tue Nov 24 15:09:53 2026 +0900
+
+    Implement menu recommendation UI
+
+diff --git a/index.html b/index.html
+new file mode 100644
+index 0000000..b305a4d
+--- /dev/null
++++ b/index.html
+@@ -0,0 +1,41 @@
++
++<!DOCTYPE html>
++<html lang="ko">
++<head>
++    <meta charset="UTF-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1.0">
++    <title>오늘 뭐 먹지?</title>
++    <link rel="stylesheet" href="style.css">
++</head>
++<body>
++    <header>
++        <h1>오늘 뭐 먹지?</h1>
++        <p>나에게 맞는 메뉴 추천</p>
++    </header>
++
++    <main>
++        <section class="recommend">
++            <h2>오늘의 메뉴 추천</h2>
++            <p>원하는 음식 종류를 선택하세요.</p>
++
++            <div class="categories">
++                <button>한식</button>
++                <button>중식</button>
++                <button>일식</button>
++                <button>양식</button>
++                <button>분식</button>
++                <button>상관없음</button>
++            </div>
++
++            <button id="recommendBtn">메뉴 추천받기</button>
++        </section>
++
++        <section class="result">
++            <h2>추천 결과</h2>
++            <p id="resultText">추천 메뉴가 여기에 표시됩니다.</p>
++        </section>
++    </main>
++
++    <script src="script.js"></script>
++</body>
++</html>
+diff --git a/script.js b/script.js
+new file mode 100644
+index 0000000..c92f6d7
+--- /dev/null
++++ b/script.js
+@@ -0,0 +1,44 @@
++
++const categories = document.querySelectorAll(".categories button");
++const recommendBtn = document.getElementById("recommendBtn");
++const resultText = document.getElementById("resultText");
++
++// 임시 테스트용 메뉴 데이터
++const menus = {
++    "한식": ["김치찌개", "비빔밥", "불고기"],
++    "중식": ["짜장면", "짬뽕", "볶음밥"],
++    "일식": ["초밥", "라멘", "돈카츠"],
++    "양식": ["파스타", "피자", "스테이크"],
++    "분식": ["떡볶이", "김밥", "라볶이"]
++};
++
++let selectedCategory = "상관없음";
++
++// 음식 종류 선택
++categories.forEach(button => {
++    button.addEventListener("click", () => {
++        selectedCategory = button.textContent.trim();
++
++        categories.forEach(btn => {
++            btn.classList.remove("selected");
++        });
++
++        button.classList.add("selected");
++    });
++});
++
++// 메뉴 추천 버튼
++recommendBtn.addEventListener("click", () => {
++    let menuList;
++
++    if (selectedCategory === "상관없음") {
++        menuList = Object.values(menus).flat();
++    } else {
++        menuList = menus[selectedCategory];
++    }
++
++    const randomIndex = Math.floor(Math.random() * menuList.length);
++    const recommendedMenu = menuList[randomIndex];
++
++    resultText.textContent = `오늘의 추천 메뉴는 ${recommendedMenu}입니다!`;
++});
+diff --git a/style.css b/style.css
+new file mode 100644
+index 0000000..a236ae7
+--- /dev/null
++++ b/style.css
+@@ -0,0 +1,89 @@
++
++* {
++    box-sizing: border-box;
++}
++
++body {
++    margin: 0;
++    font-family: Arial, sans-serif;
++    background-color: #f5f7fb;
++    color: #333;
++}
++
++header {
++    text-align: center;
++    background-color: #ff7043;
++    color: white;
++    padding: 40px 20px;
++}
++
++header h1 {
++    margin: 0 0 10px;
++}
++
++main {
++    max-width: 800px;
++    margin: 40px auto;
++    padding: 0 20px;
++}
++
++section {
++    background-color: white;
++    padding: 30px;
++    margin-bottom: 25px;
++    border-radius: 15px;
++    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
++}
++
++.categories {
++    display: grid;
++    grid-template-columns: repeat(3, 1fr);
++    gap: 12px;
++    margin: 25px 0;
++}
++
++button {
++    padding: 13px;
++    border: 1px solid #ddd;
++    border-radius: 8px;
++    background: white;
++    cursor: pointer;
++    font-size: 15px;
++}
++
++button:hover {
++    background-color: #ffe0d6;
++}
++
++#recommendBtn {
++    width: 100%;
++    background-color: #ff7043;
++    color: white;
++    border: none;
++    font-weight: bold;
++}
++
++#recommendBtn:hover {
++    background-color: #f4511e;
++}
++
++.result {
++    text-align: center;
++}
++
++@media (max-width: 480px) {
++    .categories {
++        grid-template-columns: repeat(2, 1fr);
++    }
++
++    section {
++        padding: 20px;
++    }
++}
++
++.categories button.selected {
++    background-color: #ff7043;
++    color: white;
++    border-color: #ff7043;
++    font-weight: bold;
++}
+commit 43868e617b8b2fc9d3daf5b03bf1d2ee338da1c0 (HEAD -> main, origin/main, origin/HEAD)
+Author: tjdah105 <tjdah105@gmail.com>
+Date:   Sat Nov 28 15:27:13 2026 +0900
+
+    feat:메뉴 추천 룰렛 가능 구현
+
+diff --git a/index.html b/index.html
+index b305a4d..3da4c36 100644
+--- a/index.html
++++ b/index.html
+@@ -1,4 +1,3 @@
+-
+ <!DOCTYPE html>
+ <html lang="ko">
+ <head>
+@@ -24,7 +23,12 @@
+                 <button>일식</button>
+                 <button>양식</button>
+                 <button>분식</button>
+-                <button>상관없음</button>
++                <button class="selected">상관없음</button>
++            </div>
++
++            <div class="wheel-box">
++                <div class="pointer">▼</div>
++                <canvas id="rouletteCanvas" width="320" height="320"></canvas>
+             </div>
+ 
+             <button id="recommendBtn">메뉴 추천받기</button>
+@@ -38,4 +42,4 @@
+ 
+     <script src="script.js"></script>
+ </body>
+-</html>
++</html>
+\ No newline at end of file
+diff --git a/script.js b/script.js
+index c92f6d7..53bff6e 100644
+--- a/script.js
++++ b/script.js
+@@ -2,8 +2,9 @@
+ const categories = document.querySelectorAll(".categories button");
+ const recommendBtn = document.getElementById("recommendBtn");
+ const resultText = document.getElementById("resultText");
++const canvas = document.getElementById("rouletteCanvas");
++const ctx = canvas.getContext("2d");
+ 
+-// 임시 테스트용 메뉴 데이터
+ const menus = {
+     "한식": ["김치찌개", "비빔밥", "불고기"],
+     "중식": ["짜장면", "짬뽕", "볶음밥"],
+@@ -12,11 +13,99 @@ const menus = {
+     "분식": ["떡볶이", "김밥", "라볶이"]
+ };
+ 
++const colors = [
++    "#FF6B6B",
++    "#FFD93D",
++    "#6BCB77",
++    "#4D96FF",
++    "#9B5DE5",
++    "#FF9F1C"
++];
++
+ let selectedCategory = "상관없음";
++let currentRotation = 0;
++let isSpinning = false;
++let animationFrame = null;
++
++// 메뉴 목록 가져오기
++function getMenuList() {
++    if (selectedCategory === "상관없음") {
++        return Object.values(menus).flat();
++    }
++
++    return menus[selectedCategory] || [];
++}
++
++// 룰렛 그리기
++function drawRoulette() {
++    const menuList = getMenuList();
++
++    const centerX = canvas.width / 2;
++    const centerY = canvas.height / 2;
++    const radius = canvas.width / 2;
++
++    const sliceAngle = (2 * Math.PI) / menuList.length;
++
++    ctx.clearRect(0, 0, canvas.width, canvas.height);
++
++    menuList.forEach((menu, index) => {
++        const startAngle = index * sliceAngle - Math.PI / 2;
++        const endAngle = startAngle + sliceAngle;
++
++        ctx.beginPath();
++        ctx.moveTo(centerX, centerY);
++        ctx.arc(
++            centerX,
++            centerY,
++            radius,
++            startAngle,
++            endAngle
++        );
++        ctx.closePath();
++
++        ctx.fillStyle = colors[index % colors.length];
++        ctx.fill();
+ 
+-// 음식 종류 선택
++        ctx.strokeStyle = "#ffffff";
++        ctx.lineWidth = 4;
++        ctx.stroke();
++
++        // 메뉴 글자 표시
++        ctx.save();
++
++        const middleAngle = startAngle + sliceAngle / 2;
++
++        ctx.translate(centerX, centerY);
++        ctx.rotate(middleAngle);
++
++        ctx.textAlign = "right";
++        ctx.textBaseline = "middle";
++        ctx.fillStyle = "#ffffff";
++        ctx.font = "bold 20px Arial, sans-serif";
++
++        ctx.fillText(menu, radius - 25, 0);
++
++        ctx.restore();
++    });
++
++    // 중앙 원 장식
++    ctx.beginPath();
++    ctx.arc(centerX, centerY, 12, 0, Math.PI * 2);
++    ctx.fillStyle = "#ffffff";
++    ctx.fill();
++}
++
++// 회전 각도를 캔버스에 적용
++function applyRotation() {
++    canvas.style.transform =
++        `rotate(${currentRotation}deg)`;
++}
++
++// 카테고리 선택
+ categories.forEach(button => {
+     button.addEventListener("click", () => {
++        if (isSpinning) return;
++
+         selectedCategory = button.textContent.trim();
+ 
+         categories.forEach(btn => {
+@@ -24,21 +113,94 @@ categories.forEach(button => {
+         });
+ 
+         button.classList.add("selected");
++
++        currentRotation = 0;
++        applyRotation();
++        drawRoulette();
++
++        resultText.textContent =
++            `${selectedCategory} 메뉴가 선택되었습니다.`;
+     });
+ });
+ 
+-// 메뉴 추천 버튼
+-recommendBtn.addEventListener("click", () => {
+-    let menuList;
++// 룰렛 회전
++function spinRoulette() {
++    if (isSpinning) return;
+ 
+-    if (selectedCategory === "상관없음") {
+-        menuList = Object.values(menus).flat();
+-    } else {
+-        menuList = menus[selectedCategory];
++    const menuList = getMenuList();
++
++    if (menuList.length === 0) return;
++
++    isSpinning = true;
++    recommendBtn.disabled = true;
++
++    resultText.textContent = "룰렛이 돌아가는 중입니다...";
++
++    const startRotation = currentRotation;
++
++    const sliceAngle = 360 / menuList.length;
++
++    // 무작위 당첨 메뉴 선택
++    const winningIndex = Math.floor(
++        Math.random() * menuList.length
++    );
++
++    // 선택한 메뉴의 중앙이 위쪽 포인터를 향하도록 계산
++    const targetAngle =
++        360 - (winningIndex + 0.5) * sliceAngle;
++
++    // 최소 5바퀴 이상 회전
++    const extraSpins = 360 * 6;
++
++    const normalizedStart =
++        ((startRotation % 360) + 360) % 360;
++
++    const rotationDifference =
++        (targetAngle - normalizedStart + 360) % 360;
++
++    const finalRotation =
++        startRotation + extraSpins + rotationDifference;
++
++    const duration = 4000;
++    const startTime = performance.now();
++
++    function animate(now) {
++        const elapsed = now - startTime;
++
++        const progress = Math.min(elapsed / duration, 1);
++
++        // 부드럽게 감속하는 효과
++        const easedProgress =
++            1 - Math.pow(1 - progress, 4);
++
++        currentRotation =
++            startRotation +
++            (finalRotation - startRotation) * easedProgress;
++
++        applyRotation();
++
++        if (progress < 1) {
++            animationFrame =
++                requestAnimationFrame(animate);
++        } else {
++            currentRotation = finalRotation;
++            applyRotation();
++
++            resultText.textContent =
++                `🎉 오늘의 추천 메뉴는 ${menuList[winningIndex]}입니다!`;
++
++            isSpinning = false;
++            recommendBtn.disabled = false;
++            animationFrame = null;
++        }
+     }
+ 
+-    const randomIndex = Math.floor(Math.random() * menuList.length);
+-    const recommendedMenu = menuList[randomIndex];
++    animationFrame = requestAnimationFrame(animate);
++}
+ 
+-    resultText.textContent = `오늘의 추천 메뉴는 ${recommendedMenu}입니다!`;
+-});
++// 버튼 이벤트
++recommendBtn.addEventListener("click", spinRoulette);
++
++// 최초 실행
++drawRoulette();
++applyRotation();
+PS C:\Users\s0106\OneDrive\Desktop\project> 
+[33mcommit ba61b2a412267af40a4b522466074839fedd733c[m[33m ([m[1;31morigin/feature/ui[m[33m)[m
+Author: 박준영 <sserve104@gmail.com>
+Date:   Tue Nov 24 15:09:53 2026 +0900
+
+    Implement menu recommendation UI
+
+ index.html | 41 [32m+++++++++++++++++++++++++++++[m
+ script.js  | 44 [32m+++++++++++++++++++++++++++++++[m
+ style.css  | 89 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ 3 files changed, 174 insertions(+)
+
+[33mcommit 43868e617b8b2fc9d3daf5b03bf1d2ee338da1c0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: tjdah105 <tjdah105@gmail.com>
+Date:   Sat Nov 28 15:27:13 2026 +0900
+
+    feat:메뉴 추천 룰렛 가능 구현
+
+ index.html |  10 [32m+++[m[31m-[m
+ script.js  | 188 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m-----[m
+ 2 files changed, 182 insertions(+), 16 deletions(-)
