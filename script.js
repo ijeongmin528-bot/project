@@ -175,6 +175,7 @@ categories.forEach(button => {
 
         resultText.textContent =
             `${selectedCategory} 메뉴가 선택되었습니다.`;
+        clearRestaurantRecommendations();
 
     });
 
@@ -196,6 +197,7 @@ function spinRoulette() {
 
     resultText.textContent =
         "룰렛이 돌아가는 중입니다...";
+    clearRestaurantRecommendations();
 
     const startRotation = currentRotation;
 
@@ -267,6 +269,7 @@ function spinRoulette() {
 
             resultText.textContent =
                 `🎉 오늘의 추천 메뉴는 ${menuList[winningIndex]}입니다!`;
+            showRestaurantRecommendations(menuList[winningIndex]);
 
             isSpinning = false;
 
@@ -290,6 +293,63 @@ recommendBtn.addEventListener(
     spinRoulette
 );
 
+
+
+
+// ERICA 주변 음식점: 판매 메뉴와 주소를 확인한 매장만 등록합니다.
+const ERICA_RESTAURANTS = [
+    {
+        name: "면식당 안산한양대점",
+        menus: ["라멘", "돈카츠"],
+        address: "경기 안산시 상록구 학사4길 2, 1층",
+        distanceM: 130,
+        // 거리 출처: 다이닝코드 상세 페이지의 정문사거리 출발 도보 안내.
+        // https://www.diningcode.com/profile.php?rid=H4wCiSABRQGs
+        mapUrl: "https://map.kakao.com/link/map/면식당%20안산한양대점,37.2992148,126.8386454"
+    }
+];
+
+function clearRestaurantRecommendations() {
+    document.getElementById("restaurantRecommendations")?.remove();
+}
+
+function showRestaurantRecommendations(menu) {
+    clearRestaurantRecommendations();
+
+    const section = document.createElement("section");
+    section.id = "restaurantRecommendations";
+    section.setAttribute("aria-label", "ERICA 주변 음식점 추천");
+    section.setAttribute("aria-live", "polite");
+    resultText.after(section);
+
+    const list = document.createElement("ul");
+    const matches = ERICA_RESTAURANTS
+        .filter(place => place.menus.includes(menu) && place.distanceM <= 1500)
+        .sort((a, b) => a.distanceM - b.distanceM)
+        .slice(0, 3);
+
+    if (matches.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = `ERICA 정문 주변에 등록된 ${menu} 음식점이 없어요.`;
+        section.append(message);
+        const search = document.createElement("a");
+        search.href = `https://map.kakao.com/link/search/${encodeURIComponent(`안산 한양대 ERICA 정문 ${menu}`)}`;
+        search.textContent = "카카오맵에서 주변 음식점 검색";
+        section.append(search);
+        return;
+    }
+
+    for (const place of matches) {
+        const item = document.createElement("li");
+        item.textContent = `${place.name} · ${place.address} · 정문사거리에서 도보 약 ${place.distanceM}m `;
+        const map = document.createElement("a");
+        map.href = place.mapUrl;
+        map.textContent = "지도에서 보기";
+        item.append(map);
+        list.append(item);
+    }
+    section.append(list);
+}
 
 // 최초 실행
 drawRoulette();
