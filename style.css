@@ -1,4 +1,5 @@
 
+/* 전체 기본 설정 */
 * {
     box-sizing: border-box;
 }
@@ -10,6 +11,7 @@ body {
     color: #333;
 }
 
+/* 상단 헤더 */
 header {
     text-align: center;
     background-color: #ff7043;
@@ -21,12 +23,15 @@ header h1 {
     margin: 0 0 10px;
 }
 
+/* 메인 영역 */
 main {
+    width: 100%;
     max-width: 800px;
     margin: 40px auto;
     padding: 0 20px;
 }
 
+/* 섹션 */
 section {
     background-color: white;
     padding: 30px;
@@ -35,6 +40,17 @@ section {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
+/* 추천 영역 */
+.recommend {
+    text-align: center;
+}
+
+.recommend h2,
+.recommend > p {
+    text-align: center;
+}
+
+/* 음식 카테고리 */
 .categories {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -42,6 +58,7 @@ section {
     margin: 25px 0;
 }
 
+/* 버튼 */
 button {
     padding: 13px;
     border: 1px solid #ddd;
@@ -49,29 +66,134 @@ button {
     background: white;
     cursor: pointer;
     font-size: 15px;
+    transition: 0.2s;
 }
 
 button:hover {
     background-color: #ffe0d6;
 }
 
-#recommendBtn {
-    width: 100%;
+/* 선택된 카테고리 */
+.categories button.selected {
     background-color: #ff7043;
     color: white;
-    border: none;
+    border-color: #ff7043;
     font-weight: bold;
+}
+
+/* =========================
+   룰렛 영역 중앙 정렬
+========================= */
+
+.wheel-box {
+    position: relative;
+
+    width: min(480px, 90vw);
+    height: min(480px, 90vw);
+
+    margin: 40px auto 30px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* =========================
+   룰렛 화살표
+========================= */
+
+.pointer {
+    position: absolute;
+
+    /* 룰렛의 가로 중앙 */
+    left: 50% !important;
+
+    /* 룰렛 위쪽 */
+    top: -22px !important;
+
+    /* 화살표 중앙 정렬 */
+    transform: translateX(-50%) !important;
+
+    width: 0;
+    height: 0;
+
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 28px solid #f4511e;
+
+    z-index: 10;
+
+    filter: drop-shadow(
+        0 2px 2px rgba(0, 0, 0, 0.25)
+    );
+
+    pointer-events: none;
+}
+
+/* =========================
+   룰렛 캔버스
+========================= */
+
+#rouletteCanvas {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.15);
+
+    transform: rotate(0deg);
+
+    will-change: transform;
+}
+
+/* =========================
+   추천 버튼
+========================= */
+
+#recommendBtn {
+    width: 100%;
+
+    background-color: #ff7043;
+    color: white;
+
+    border: none;
+
+    font-weight: bold;
+    font-size: 17px;
+
+    padding: 16px;
 }
 
 #recommendBtn:hover {
     background-color: #f4511e;
 }
 
+#recommendBtn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* 추천 결과 */
 .result {
     text-align: center;
 }
 
+#resultText {
+    font-size: 18px;
+    font-weight: bold;
+    color: #f4511e;
+}
+
+/* =========================
+   모바일 반응형
+========================= */
+
 @media (max-width: 480px) {
+
     .categories {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -79,11 +201,18 @@ button:hover {
     section {
         padding: 20px;
     }
-}
 
-.categories button.selected {
-    background-color: #ff7043;
-    color: white;
-    border-color: #ff7043;
-    font-weight: bold;
+    .wheel-box {
+        width: min(280px, 100%);
+        height: auto;
+
+        aspect-ratio: 1 / 1;
+
+        margin: 40px auto 30px;
+    }
+
+    .pointer {
+        top: -22px;
+    }
+
 }
